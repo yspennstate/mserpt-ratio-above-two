@@ -1,0 +1,4 @@
+v=13 K=200 n=200 atoms=40001 mass=1 mean=1 1-rho=v^-K  records=40001  blocks=201
+  lower bound for E[T_MSERPT] ~ 4118.571044757980   upper bound for E[T_B] ~ 2056.773998584329   their ratio ~ 2.0024421971
+  (decimals above are rounded floats; the exact comparisons follow)
+  exact: E[T_MSERPT] > 2 E[T_B]: True   E[T_MSERPT] > 2.0024 E[T_B]: True   control: PASS
