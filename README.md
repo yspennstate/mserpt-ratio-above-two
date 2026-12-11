@@ -14,6 +14,8 @@ laws used, the mean residual life reaches a new maximum at every atom of each bl
 own priority band, while a policy with one band per block has, in the limit, less than half its mean response time. The load tends
 to one along the family. One explicit law with 40 001 atoms has ratio above 2.0024, by exact computation.
 
+Archived at Zenodo: https://doi.org/10.5281/zenodo.25090975
+
 ## Files
 
 - `mserpt-ratio-above-two.tex`, `mserpt-ratio-above-two.pdf`: the paper.
