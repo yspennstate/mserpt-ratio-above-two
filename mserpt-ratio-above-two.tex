@@ -1,0 +1,402 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+
+\title{The approximation ratio of M-SERPT exceeds two}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia
+(BRAG Research Partnership).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\sloppy
+In the M/G/1 queue with unknown job sizes the Gittins policy minimizes the mean response time, and Scully,
+Harchol-Balter and Scheller-Wolf showed that the much simpler policy M-SERPT (monotonic shortest expected remaining
+processing time) is within a factor $5$ of it. They
+conjectured that the right factor is $2$. We show that it is larger: over service laws with finite support and loads
+below one, the ratio of the mean response time of M-SERPT to that of Gittins has supremum at least
+$(24-\log 13)/(13-\log 13-1/13)>2.0693$, and the same holds for bounded laws with a continuous density. In the
+laws used, the mean residual life reaches a new maximum at every atom of each block, so M-SERPT gives every atom its
+own priority band, while a policy with one band per block has, in the limit, less than half its mean response time. The load tends
+to one along the family. One explicit law with $40\,001$ atoms has ratio above $2.0024$, by exact computation.
+\end{abstract}
+
+\section{Introduction}
+
+Consider the M/G/1 queue: jobs arrive in a Poisson process of rate $\lambda$, their sizes are independent copies of
+a random variable $X$ with mean $\mu=\E[X]$, and the load is $\rho=\lambda\mu<1$. The server works on one job at a
+time and may preempt at any moment. The scheduler knows the law of $X$ and the age (service received so far) of every
+job, but not the sizes. Among such policies the Gittins policy minimizes the mean response time
+\cite{GGW,AAR}. Its rank function is expensive to compute, and Scully, Harchol-Balter and Scheller-Wolf
+\cite{SHS} proposed a simple alternative: the monotonic SERPT (shortest expected remaining processing time) policy,
+M-SERPT, serves the job whose largest mean residual life over its past ages is smallest \cite[Definition~2.4]{SHS}. They proved that M-SERPT is a
+$5$-approximation for the mean response time at every load, and a $3$-approximation for $\rho\le8/9$
+\cite[Theorem~5.1 and Corollary~5.2]{SHS}, and they conjectured that its approximation ratio is $2$
+\cite[Conjecture~8.1]{SHS}. The largest ratio they observed is $2$, approached by a family of three-point
+laws with load tending to one \cite[Section~7]{SHS}. Scully restated the conjecture for both SERPT and M-SERPT in his thesis and
+noted that for a fixed law of that family the ratio tends to $1$ in heavy traffic, so that the ratio approaches $2$
+only when the law changes with the load \cite[Section~11.3]{Scully}. Harchol-Balter lists the question whether the factor $5$ can be improved among the
+open problems of the area \cite[Section~7.1.2]{HB}. For laws with two support points the supremum of the ratio was determined in \cite{TwoPoint}: it is only
+$C_2=1.0601\ldots$, and the exact formula used there for the excess over Gittins is specific to two points. The
+laws below need many support points, because the gain comes from M-SERPT splitting a block of atoms into many
+bands.
+
+We show that the factor $2$ is not enough.
+
+\begin{theorem}\label{thm:main}
+For every $v>1$,
+\[
+  \sup\frac{\E[T_{\mathrm{M\text{-}SERPT}}]}{\E[T_{\mathrm{Gittins}}]}
+  \ \ge\ \frac{2(v-1)-\log v}{v-\log v-1/v},
+\]
+where the supremum is over service laws with finite support and loads $0<\rho<1$. At $v=13$ the right side is
+$(24-\log13)/(13-\log13-1/13)=2.06939\ldots>2.0693$.
+\end{theorem}
+
+The same bound holds over bounded service laws with a continuous, piecewise polynomial density
+(Proposition~\ref{prop:continuous}); these laws satisfy the standing assumptions of \cite[Section~2]{SHS}, a
+continuous density and piecewise monotone hazard rate and mean residual life. The laws in the proof force the load to
+one. This does not contradict the heavy-traffic result of Scully, Grosof and Harchol-Balter, who show that for a fixed
+law in a broad class, which contains every bounded law, M-SERPT with one server is a $2$-approximation as
+$\rho\to1$
+\cite[Theorem~3.2]{SGH}: here the law changes with the load, and, as for the three-point family of
+\cite[Section~7]{SHS}, the approach to the heavy-traffic limit is not uniform in the law. Theorem~\ref{thm:main} is an iterated limit; Section~\ref{sec:exact} gives one fixed
+law and one fixed load for which the ratio is above $2$, checked by exact computation.
+
+The idea is to make M-SERPT split jobs into as many priority bands as possible. M-SERPT ranks a job by the running
+maximum of the mean residual life, so its priority bands start at the record values of that function. The laws
+below consist of blocks, and inside each block the mean residual life sets a new record at every atom. M-SERPT then
+treats each atom as its own band, and a newly arrived job preempts all the older jobs of the block. A policy that
+keeps each block as one band, serving the block in first-come first-served order, has, in the limit, mean response time less
+than half as large once the atoms of a block fill an interval, and Gittins does at least as well as that policy. Both mean
+response times come from the formula of Scully, Harchol-Balter and Scheller-Wolf for SOAP policies (schedule
+ordered by age-based priority) \cite[Theorem~5.5]{SOAP}.
+
+\section{Band policies}\label{sec:bands}
+
+Write $S(t)=\Prob(X>t)$, $H(t)=\E[(X-t)^+]=\int_t^\infty S(u)\,du$, and, where $S(t)>0$, $m(t)=H(t)/S(t)$, the
+mean residual life at age $t$. M-SERPT gives a job of age $a$ the rank $\sup_{0\le s\le a}m(s)$ and serves a job of
+least rank, ties being broken in first-come first-served order \cite[Definition~2.4]{SHS},
+\cite[Example~3.2]{SOAP}. Put
+\[
+  q(t)=1-\lambda\E[\min(X,t)],\qquad \tau(t)=\frac{\lambda}{2}\E[\min(X,t)^2].
+\]
+Then $q$ is nonincreasing with $q(0)=1$ and $q(t)\ge1-\rho>0$.
+
+Call a policy a \emph{band policy} with cut points $0=c_0<c_1<\dots<c_k$, where $c_k$ is the largest point of the
+support, if it is the SOAP policy whose rank function equals $i$ at ages in $[c_i,c_{i+1})$, $0\le i<k$. A job whose
+size is $c_{i+1}$ completes on reaching that age and never takes rank $i+1$, so a job of size $x\in(c_i,c_{i+1}]$ is
+in band $i$ at every age it passes through after $c_i$. In words, a job of band $i$ is served only when no job has a
+smaller band index, and jobs in the same band are served in order of arrival.
+
+\begin{lemma}\label{lem:band}
+Let $X$ have finite support. Under a band policy with cut points $c_0<\dots<c_k$,
+\[
+  \E[T]=\sum_{i=0}^{k-1}\ \sum_{x\in(c_i,c_{i+1}]}\Prob(X=x)\left(\frac{x}{q(c_i)}
+     +\frac{\tau(c_{i+1})}{q(c_i)\,q(c_{i+1})}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+This is \cite[Theorem~5.5]{SOAP} for a nondecreasing rank function. A job of size $x\in(c_i,c_{i+1}]$ has worst
+future rank $i$ at every age below $x$. A new arrival is served ahead of it until the arrival reaches rank $i$, that is,
+up to age $c_i$, so the load of new work is $\lambda\E[\min(X,c_i)]=1-q(c_i)$; this gives the residence term
+$x/q(c_i)$. An older job is served ahead of it until that job's rank exceeds $i$, that is, up to age $c_{i+1}$, and
+since ranks never decrease only the first stretch of old work counts; this gives the waiting term
+$\tau(c_{i+1})/(q(c_i)q(c_{i+1}))$.
+\end{proof}
+
+With one band, $k=1$, the formula is the Pollaczek--Khinchine mean $\mu+\lambda\E[X^2]/(2(1-\rho))$. Between support
+points $m$ decreases with slope $-1$. So if the values of $m$ at $0$ and at the successive support points below the
+largest one are strictly increasing, then M-SERPT is the band policy whose cut points are $0$ and all support
+points.
+
+\section{The construction}\label{sec:construction}
+
+We build the laws of Theorem~\ref{thm:main}, compute the two mean response times block by block, and pass to
+the limit.
+
+Fix $v>1$, put $h=1/v$, and let $K,n\ge1$ be integers. Choose $\eta$ and $f$ with
+\[
+  0<\eta<\frac{h}{1-h},\qquad 0<f<h-\eta(1-h).
+\]
+Let $x_j=1-(1-h)j/n$ for $0\le j\le n$, so that $x_0=1$ and $x_n=h$, and let $s_j=x_j(1-\eta(1-x_j))$ for $j<n$
+and $s_n=f$. Then $s_0=1$ and $s_0>s_1>\dots>s_n$; the last inequality is $f<h(1-\eta(1-h))$, which follows from the
+choice of $f$. Define ages $a_{i,j}$, $0\le i\le K$, $0\le j\le n$, with $a_{i,n}=a_{i+1,0}$, by $a_{0,0}=0$ and
+\[
+  a_{i,j+1}=a_{i,j}+\frac{h^i(x_j-x_{j+1})}{f^i s_j}.
+\]
+Let the survival function be $S(t)=f^is_j$ for $a_{i,j}\le t<a_{i,j+1}$ ($i<K$), $S(t)=f^K$ for
+$a_{K,0}\le t<D:=a_{K,0}+(h/f)^K$, and $S(t)=0$ for $t\ge D$. The law has atoms at the points $a_{i,j}$ with
+$i<K$, $1\le j\le n$ (where for $j=n$ the point is $a_{i+1,0}$) and at $D$. Integrating $S$ backwards from $D$ gives
+\[
+  H(a_{i,j})=h^ix_j\qquad(0\le i<K,\ 0\le j\le n),\qquad H(a_{K,0})=h^K,
+\]
+so $\mu=H(0)=1$. Take $\lambda=1-h^K$; then $\rho=1-h^K$ and, writing $\epsilon=h^K$,
+\[
+  q(t)=\epsilon+\lambda H(t).
+\]
+
+\begin{lemma}\label{lem:records}
+Every age $a_{i,j}$ with $i<K$, $j<n$, and the age $a_{K,0}$, is a strict record of $m$. Consequently M-SERPT is the
+band policy whose cut points are $0$ and all support points.
+\end{lemma}
+
+\begin{proof}
+For $j<n$, $m(a_{i,j})=h^ix_j/(f^is_j)=(h/f)^i/(1-\eta(1-x_j))$, which increases with $j$ inside a block. The first
+value of the next block is $(h/f)^{i+1}$, and it exceeds the last value of block $i$ because
+$f<h(1-\eta(1-x_{n-1}))$. The same comparison applies to $a_{K,0}$, where $m=(h/f)^K$. Between support points $m$
+decreases.
+\end{proof}
+
+Normalize inside block $i$ by
+\[
+  A_{i,j}=\frac{f^i}{h^i}a_{i,j},\qquad J_{i,j}=\frac{f^i}{h^{2i}}\int_0^{a_{i,j}}tS(t)\,dt.
+\]
+Then $A_{i,j+1}-A_{i,j}=(x_j-x_{j+1})/s_j$ and $J_{i,j+1}-J_{i,j}=(x_j-x_{j+1})(A_{i,j}+A_{i,j+1})/2$, while
+$A_{i+1,0}=(f/h)A_{i,n}$ and $J_{i+1,0}=(f/h^2)J_{i,n}$. Put $w_i=\epsilon/h^i$ and $q_i(x)=w_i+\lambda x$, so that
+$q(a_{i,j})=h^iq_i(x_j)$ and $\tau(a_{i,j})=\lambda h^{2i}J_{i,j}/f^i$.
+By Lemmas~\ref{lem:band} and~\ref{lem:records}, the atom at $a_{i,j+1}$ contributes
+\begin{equation}\label{eq:ms}
+  (s_j-s_{j+1})\left(\frac{A_{i,j+1}}{q_i(x_j)}+\frac{\lambda J_{i,j+1}}{q_i(x_j)q_i(x_{j+1})}\right)
+\end{equation}
+to the mean response time of M-SERPT. Let $B$ be the band policy with cut points
+$a_{0,0},a_{1,0},\dots,a_{K,0}$ and $D$. Under $B$, block $i$ contributes
+\begin{equation}\label{eq:block}
+  \sum_{j<n}(s_j-s_{j+1})\frac{A_{i,j+1}}{q_i(1)}+(1-f)\frac{\lambda J_{i,n}}{q_i(1)q_i(h)}.
+\end{equation}
+In both cases the atom at $D$ contributes an amount that stays bounded in the limits below, where it tends to
+$(1+\lambda/2)/(1+\lambda)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Gittins minimizes the mean response time, so $\E[T_{\mathrm{Gittins}}]\le\E[T_B]$ and the ratio in the theorem is at
+least $\E[T_{\mathrm{M\text{-}SERPT}}]/\E[T_B]$ for every choice of $K,n,\eta,f$. We let $f\downarrow0$, then
+$\eta\downarrow0$, then $n\to\infty$, then $K\to\infty$, and show that this ratio tends to the right side of the
+theorem. A supremum is at least any iterated limit of the quantities it bounds.
+
+Fix $K$ and $n$. As $f\downarrow0$ the starting values $A_{i,0}$ and $J_{i,0}$ of every block tend to $0$ by the
+recurrences, the denominators $s_j$ with $j<n$ stay away from $0$, and $q_i\ge w_i>0$. So \eqref{eq:ms} and
+\eqref{eq:block} have limits in which $s_n=0$, and after $\eta\downarrow0$ also $s_j=x_j$ for $j<n$. In these limits
+$A_{i,j}$ and $J_{i,j}$ no longer depend on $i$; they are the Riemann sums of $\int_{x_j}^1dt/t$ and of
+$\int_{x_j}^1A$, and as $n\to\infty$ they converge uniformly over the mesh points to
+\[
+  A(x)=-\log x,\qquad J(x)=1-x+x\log x\qquad(h\le x\le1),
+\]
+because $1/x$ and $-\log x$ are continuously differentiable on $[h,1]$. The last atom of a block keeps mass
+$x_{n-1}\to h$. Hence the contribution of block $i$ tends to $F_{\mathrm{MS}}(w_i,\lambda)$ for M-SERPT and to
+$F_B(w_i,\lambda)$ for $B$, where, with $q(x)=w+\lambda x$,
+\[
+  F_{\mathrm{MS}}(w,\lambda)=\int_h^1\left(\frac{A(x)}{q(x)}+\frac{\lambda J(x)}{q(x)^2}\right)dx
+   +h\left(\frac{A(h)}{q(h)}+\frac{\lambda J(h)}{q(h)^2}\right),\qquad
+  F_B(w,\lambda)=\frac{1-h}{q(1)}+\frac{\lambda J(h)}{q(1)q(h)};
+\]
+here $\int_h^1A(x)\,dx+hA(h)=1-h$ is the limit of the residence part of \eqref{eq:block}.
+
+The values of $w$ that occur are $w_i=h^{K-i}$, that is, $h,h^2,\dots,h^K$, and $\lambda=1-h^K$. On
+$[0,h]\times[1-h,1]$ both functions are continuous, since there $q(x)\ge(1-h)h$. Dividing the two mean response times
+by $K$ and letting $K\to\infty$, the Ces\`aro means converge to $F_{\mathrm{MS}}(0,1)$ and $F_B(0,1)$, and the
+bounded contribution of the atom at $D$ disappears. At $(w,\lambda)=(0,1)$ we have $q(x)=x$, and
+\[
+  \int_h^1\frac{A(x)}{x}\,dx=\frac{(\log v)^2}{2},\qquad
+  \int_h^1\frac{J(x)}{x^2}\,dx=v-1-\log v-\frac{(\log v)^2}{2},\qquad
+  A(h)+\frac{J(h)}{h}=v-1,
+\]
+so $F_{\mathrm{MS}}(0,1)=2(v-1)-\log v$, and $F_B(0,1)=1-h+J(h)/h=v-\log v-1/v>0$. This is the bound of the
+theorem.
+
+At $v=13$ the bound equals $(24-L)/(12.923\ldots-L)$ with $L=\log13$, which increases with $L$. Since
+$L=2.56494\ldots>2.5649$, the bound exceeds $(24-2.5649)/(13-1/13-2.5649)>2.0693$.
+\end{proof}
+
+\begin{remark}
+As a function of $v$ the bound of Theorem~\ref{thm:main} is largest near $v=13.14$, where it equals
+$2.069398\ldots$; at $v=13$ it equals $2.069394\ldots$.
+\end{remark}
+
+\section{Continuous laws}\label{sec:continuous}
+
+\begin{proposition}\label{prop:continuous}
+The bound of Theorem~\ref{thm:main} also holds over bounded service laws with a continuous, piecewise polynomial
+density, whose hazard rate and mean residual life are piecewise monotone.
+\end{proposition}
+
+\begin{proof}
+Take a law $X$ from Section~\ref{sec:construction}, with support points $b_1<\dots<b_m$, $b_0=0$,
+$p_j=\Prob(X=b_j)$, and load $\rho$. For $\delta>0$ let $X_\delta=X+\delta U$ with $U$ independent of $X$ with
+density $6u(1-u)$ on $[0,1]$, and use the arrival rate $\lambda_\delta=\rho/\E[X_\delta]$, so that the load is
+still $\rho$. For small $\delta$ the intervals $[b_j,b_j+\delta]$ are disjoint. The density of $X_\delta$ is
+continuous and piecewise polynomial, and its hazard rate and mean residual life are piecewise rational, hence
+piecewise monotone. Write $q_\delta$ and $\tau_\delta$ for the functions of Section~\ref{sec:bands} for $X_\delta$
+and $\lambda_\delta$.
+
+\emph{Upper bound for Gittins.} Shift the cut points of $B$ by $\delta$ (keeping $0$). Each smoothed atom lies in the
+band of the original atom, up to endpoints of measure zero. By \cite[Theorem~5.5]{SOAP}, as in
+Lemma~\ref{lem:band}, the mean response time of this band policy is given by finitely many terms whose cutoffs and
+moments converge to those of $B$ as $\delta\downarrow0$, with denominators bounded away from zero. Hence it tends to
+$\E[T_B]$, and $\E[T_{\mathrm{Gittins}}]$ for $X_\delta$ is at most this value.
+
+\emph{Lower bound for M-SERPT.} Let $j\ge2$. Before the first interval the running mean residual life is at most
+$\mu+\delta$, and on $[b_i,b_i+\delta]$ with $i<j-1$ it is at most $m(b_i)+\delta/S(b_i)$, since
+$H_\delta\le H(b_i)+\delta$ and $S_\delta\ge S(b_i)$ there. At age $b_{j-1}+\delta$ it tends to $m(b_{j-1})$, which
+is strictly larger than all earlier record values by Lemma~\ref{lem:records}. So, for small $\delta$, the M-SERPT rank
+before age $b_{j-1}$ is strictly below its value $r$ at $b_{j-1}+\delta$, and the rank is constant equal to $r$ on
+$[b_{j-1}+\delta,b_j)$, where the mean residual life decreases. A job of size $x\in[b_j,b_j+\delta]$ therefore has
+worst future rank at least $r$. New work is served ahead of it at least up to age $b_{j-1}$, and old work at least up
+to age $b_j$: if the worst rank equals $r$, it is attained on $[b_{j-1}+\delta,b_j)$ and the usual weak and strict
+thresholds apply, and if it is larger, every rank before $b_j$ is strictly below it \cite[Appendix~C]{SOAP}. Since
+larger cutoffs only increase both terms of \cite[Theorem~5.5]{SOAP}, the job's mean response time is at least
+$x/q_\delta(b_{j-1})+\tau_\delta(b_j)/(q_\delta(b_{j-1})q_\delta(b_j))$. For $j=1$ the rank is constant on $[0,b_1)$
+and the same bound holds with $b_0=0$. Letting $\delta\downarrow0$,
+\[
+  \liminf_{\delta\downarrow0}\E[T_{\mathrm{M\text{-}SERPT}}(X_\delta)]\ \ge\
+  \sum_{j=1}^mp_j\left(\frac{b_j}{q(b_{j-1})}+\frac{\tau(b_j)}{q(b_{j-1})q(b_j)}\right),
+\]
+which is the mean response time of M-SERPT for $X$ by Lemmas~\ref{lem:band} and~\ref{lem:records}. So the ratio for
+$X_\delta$ is, in the limit, at least the ratio $\E[T_{\mathrm{M\text{-}SERPT}}(X)]/\E[T_B(X)]$, and the proof of
+Theorem~\ref{thm:main} applies.
+\end{proof}
+
+\section{An explicit law}\label{sec:exact}
+
+Theorem~\ref{thm:main} is a limit, so it is worth seeing the factor $2$ fail for one fixed law. Take $v=13$,
+$K=n=200$, $\eta=10^{-6}$, $f=10^{-6}/13$ and $\lambda=1-13^{-200}$ in Section~\ref{sec:construction}. The law has
+$40\,001$ atoms with rational positions and masses, mean exactly $1$, and load $\rho=1-13^{-200}$.
+
+\begin{proposition}\label{prop:explicit}
+For this law, $\E[T_{\mathrm{M\text{-}SERPT}}]>2.0024\,\E[T_B]\ge2.0024\,\E[T_{\mathrm{Gittins}}]$.
+\end{proposition}
+
+The proof is a computation with the formula of Lemma~\ref{lem:band}. The script \texttt{exact\_ratio.py},
+distributed with the source files, builds the law in exact rational arithmetic, asserts that its total mass and mean
+are exactly $1$ and that $1-\rho=13^{-200}$, finds the strict records of $m$ (age $0$ and every support point below the largest, $40\,001$ ages in all, as
+in Lemma~\ref{lem:records}), and evaluates both sums of Lemma~\ref{lem:band}. Each term is computed exactly and then
+rounded to a multiple of $10^{-60}$, downwards for M-SERPT and upwards for $B$, so that the two sums are a lower
+bound for $\E[T_{\mathrm{M\text{-}SERPT}}]$ and an upper bound for $\E[T_B]$. They are $4118.571\ldots$ and
+$2056.773\ldots$, with ratio $2.00244\ldots$. As a control the script checks that the one-band case of
+Lemma~\ref{lem:band} equals the Pollaczek--Khinchine mean exactly. The run takes about ten minutes.
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item What is the approximation ratio of M-SERPT? It now lies in $[2.0693,5]$. The construction here is one family;
+other arrangements of the records inside a block, or blocks of unequal shape, may give more. The upper bound
+$5$ of \cite{SHS} comes from separate estimates of the residence and waiting terms, and those estimates are not tight
+for the laws above.
+
+\item Is the ratio at most $2$ at each fixed load? The laws above need $1-\rho=h^K$ with $K\to\infty$: the gain
+comes from blocks whose scale $w_i=\epsilon/h^i$ is small, and their number grows only as the load approaches one.
+At $\rho\le8/9$ the ratio is at most $3$ \cite[Corollary~5.2]{SHS}; we do not know whether it can exceed $2$ there.
+
+\item Does the same happen for SERPT? Its rank, the mean residual life itself, is not monotone, so
+Lemma~\ref{lem:band} does not apply, and inside a block of our laws SERPT and M-SERPT order the jobs differently.
+Scully conjectures the factor $2$ for SERPT as well \cite[Section~11.3]{Scully}.
+
+\item For a fixed law, is the limit of the ratio as $\rho\to1$ at most $2$ for every law with finite variance? It is
+for the class of \cite[Theorem~3.2]{SGH}, which contains all bounded laws. Our family says nothing about this, because its law changes with
+the load: with $K$ fixed and $\rho\to1$ the blocks no longer have the scales $w_i=h^{K-i}$ that the proof of
+Theorem~\ref{thm:main} needs.
+
+\item What happens on natural classes of laws, for instance laws with monotone hazard rate or with log-concave
+density? For a law with increasing mean residual life, M-SERPT coincides with SERPT. In the construction above
+the mean residual life has increasing records inside each block but falls between atoms, which is where the two
+policies differ; it is not clear whether a monotone hazard rate prevents the gain.
+\end{enumerate}
+
+\section*{Code and data availability}
+The script \texttt{exact\_ratio.py} (Python, standard library only) and its output are distributed with the source
+files at \url{https://github.com/yspennstate/mserpt-ratio-above-two}. The work used Math Brain~\cite{MathBrainRepo}.
+
+\section*{Acknowledgments}
+This work was done by multiple AI agents, Claude (Anthropic) and Codex (OpenAI), connected to Math
+Brain~\cite{MathBrainRepo} and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain
+paper~\cite{MathBrainPaper}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\begin{thebibliography}{99}
+
+\bibitem{AAR}
+S.~Aalto, U.~Ayesta and R.~Righter, On the Gittins index in the M/G/1 queue, Queueing Syst. 63 (2009), 437--458.
+
+\bibitem{GGW}
+J.~C.~Gittins, K.~D.~Glazebrook and R.~Weber, \emph{Multi-armed Bandit Allocation Indices}, 2nd ed., Wiley, 2011.
+
+\bibitem{HB}
+M.~Harchol-Balter, Open problems in queueing theory inspired by datacenter computing, Queueing Syst. 97 (2021),
+3--37.
+
+\bibitem{SOAP}
+Z.~Scully, M.~Harchol-Balter and A.~Scheller-Wolf, SOAP: one clean analysis of all age-based scheduling policies,
+Proc. ACM Meas. Anal. Comput. Syst. 2 (2018), no.~1, Article~16 (arXiv:1712.00790).
+
+\bibitem{SHS}
+Z.~Scully, M.~Harchol-Balter and A.~Scheller-Wolf, Simple near-optimal scheduling for the M/G/1, Proc. ACM Meas.
+Anal. Comput. Syst. 4 (2020), no.~1, Article~11 (arXiv:1907.10792).
+
+\bibitem{SGH}
+Z.~Scully, I.~Grosof and M.~Harchol-Balter, Optimal multiserver scheduling with unknown job sizes in heavy traffic,
+Perform. Eval. 145 (2021), 102150 (arXiv:2003.13232).
+
+\bibitem{Scully}
+Z.~Scully, \emph{A New Toolbox for Scheduling Theory}, PhD thesis, Carnegie Mellon University, report CMU-CS-22-132,
+2022.
+
+\bibitem{TwoPoint}
+Y.~Shmalo, Sharp ratios of SERPT and M-SERPT to the Gittins policy for two-point job sizes, Zenodo, 2026,
+\url{https://doi.org/10.5281/zenodo.24409477}.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026.
+\url{https://github.com/yspennstate/math-brain-public}
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, October 2026.
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}
+
+\bibitem{BrainFramework}
+Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026.
+\url{https://github.com/yspennstate/brain-framework-public}
+
+\end{thebibliography}
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a broader research project on AI systems working on open problems in mathematics; the problem was
+taken from the project's list of open problems. The block construction, the limit computation of
+Theorem~\ref{thm:main} and the smoothing argument of Proposition~\ref{prop:continuous} were produced by an OpenAI Codex
+session, as part of a longer manuscript whose other claims are not used here. A second Codex session audited
+other parts of that manuscript; its audit did not cover the results of this paper. Claude Opus 5.5 (Anthropic)
+checked the proofs used here line by line against \cite{SOAP} and \cite{SHS}, replaced the comparison policy by the
+band policy $B$, wrote and ran the program \texttt{exact\_ratio.py}, which works in exact rational arithmetic, for Proposition~\ref{prop:explicit}, checked
+the theorem and section numbers cited from \cite{SOAP,SHS,SGH,Scully,HB} against those papers, and wrote the present
+text. A second Claude Opus 5.5 session, started separately, checked the proofs of Theorem~\ref{thm:main} and
+Proposition~\ref{prop:continuous} line by line. No proof assistant was used.
+The SOAP formula, the policy M-SERPT, the factor $5$ and the conjecture that the paper answers are due to Scully,
+Harchol-Balter and Scheller-Wolf \cite{SOAP,SHS}, the three-point family with ratio tending to $2$ to the same authors \cite{SHS}, its heavy-traffic behaviour to
+Scully \cite{Scully}, the heavy-traffic factor $2$ to Scully, Grosof and Harchol-Balter \cite{SGH}, the statement of the question among the open problems of the area to Harchol-Balter \cite{HB}, and
+the optimality of the Gittins policy to the authors of \cite{GGW,AAR}. The human author directed and authorized the final release of this paper, stands behind every
+mathematical claim, citation and any remaining error, and assumes full and sole scholarly responsibility.
+
+\end{document}
