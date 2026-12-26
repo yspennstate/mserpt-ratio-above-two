@@ -18,7 +18,7 @@ Archived at Zenodo: https://doi.org/10.5281/zenodo.25090975
 
 ## Files
 
-- `mserpt-ratio-above-two.tex`, `mserpt-ratio-above-two.pdf`: the paper.
+- `mserpt-ratio-above-two.tex`, [`mserpt-ratio-above-two.pdf`](mserpt-ratio-above-two.pdf): the paper.
 - `exact_ratio.py`: the exact computation for the explicit law (Python, standard library only). Run
   `python exact_ratio.py` (default: v = 13, K = n = 200; about ten minutes). It builds the law in rational
   arithmetic, checks that its mass and mean are exactly 1 and that 1 − ρ = 13^−200, checks the band formula against
